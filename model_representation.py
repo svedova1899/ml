@@ -74,3 +74,4 @@ def predict_price(sqft, w, b):
 
 predict_price(1200, 200, 100) 
 predict_price(2500, 200, 100)
+
