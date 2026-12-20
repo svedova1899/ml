@@ -56,4 +56,43 @@ def gradient_descent(X, y, w_init, b_init, alpha, iters):
         b = b - alpha * dj_db
     return w, b, J_hist
 
-check_gd(gradient_descent)
+# check_gd(gradient_descent)
+
+# alphas = [1e-8, 1e-7, 5e-7, 9e-7, 1e-6, 2e-6]
+# _, _, hist = run_gradient_descent(X_train, y_train, 10, alpha =9e-7)
+# plot_cost_i_w(X_train, y_train, hist)
+    
+# plot_cost_i_w(X_train, y_train, hist)
+
+def zscore_normalize_features(X):
+    mu= np.mean(X, axis=0)
+    sigma = np.std(X, axis= 0)
+    X_norm=(X- mu)/sigma
+
+    return (X_norm, mu, sigma)
+
+# check_zscore(zscore_normalize_features)
+
+def minmax_normalize(X):
+    X_min = np.min(X_train, axis=0)
+    X_max = np.max(X_train, axis=0)
+    X_scaled = (X - X_min)/(X_max- X_min)
+    return (X_scaled, X_min, X_max)
+# check_minmax(minmax_normalize)
+
+def mean_normalize(X):
+    mu= np.mean(X, axis=0)
+    X_min = np.min(X_train, axis=0)
+    X_max = np.max(X_train, axis=0)
+    X_m= (X- mu)/(X_max-X_min)
+    return (X_m, X_min, X_max)
+# check_mean_norm(mean_normalize)
+
+def predict(x_new, w, b, mu, sigma):
+    x_norm = (x_new - mu) / sigma   
+    return np.dot(x_norm, w) + b
+
+X_norm, X_mu, X_sigma = zscore_normalize_features(X_train)
+w_norm, b_norm, _ = run_gradient_descent(X_norm, y_train, 1000, 0.1, verbose=False)
+check_predict(predict)
+x_house = np.array([1200., 3., 1., 40.])

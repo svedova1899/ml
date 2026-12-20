@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import copy
+import math
 
 np.seterr(all="ignore")
 
@@ -101,7 +102,7 @@ def plot_cost_i_w(X, y, hist):
     pad = (w0_max - w0_min) * 0.5 + 1e-9
 
     # парабола: меняем только w[0], остальное фиксируем
-    grid = np.linspace(w0_min - pad, w0_max + pad, 100)
+    grid = np.linspace(-1.0, 1.5, 200)
     curve = []
     for g in grid:
         w_tmp = copy.deepcopy(w_last)
@@ -175,7 +176,6 @@ def plt_equal_scale(X_train, X_norm, y_train):
     plt.show()
 
 
-
 def check_gradient(fn):
     X, y = load_house_data()
     w_test = np.array([0.1, -2.0, 3.0, -0.5])
@@ -202,9 +202,64 @@ def check_gradient(fn):
 def check_gd(fn):
     X, y = load_house_data()
     X_n = (X - X.mean(axis=0)) / X.std(axis=0)
-    w, b, J_hist = fn(X_n, y, np.zeros(4), 0., 0.1, 50)
+    w, b, J_hist = fn(X_n, y, np.zeros(4), 0.0, 0.1, 50)
     w_exp, b_exp, _ = run_gradient_descent(X_n, y, 50, 0.1, verbose=False)
     if np.allclose(w, w_exp) and np.isclose(b, b_exp) and len(J_hist) == 50:
         print("✅ my_gradient_descent")
     else:
         print("❌ my_gradient_descent: w, b не совпали или J_hist не из 50 значений")
+
+def _report(ok, name, msg=""):
+    if ok:
+        print(f"✅ {name}")
+    else:
+        print(f"❌ {name}: {msg}")
+    return ok
+
+def check_zscore(fn):
+    X, _ = load_house_data()
+    try:
+        Xn, mu, sigma = fn(X)
+        ok = (
+            np.allclose(Xn.mean(0), 0, atol=1e-8)
+            and np.allclose(Xn.std(0), 1)
+            and np.allclose(mu, X.mean(0))
+            and np.allclose(sigma, X.std(0))
+        )
+    except Exception as e:
+        return _report(False, "zscore_normalize_features", f"ошибка: {e!r}")
+    return _report(
+        ok,
+        "zscore_normalize_features",
+        "mean != 0, std != 1 или неверные mu/sigma (axis=0!)",
+    )
+
+
+def check_minmax(fn):
+    X, _ = load_house_data()
+    X_s, x_min, x_max = fn(X)
+    if np.allclose(X_s.min(axis=0), 0) and np.allclose(X_s.max(axis=0), 1):
+        print("✅ minmax_normalize")
+    else:
+        print("❌ minmax_normalize: каждый признак должен быть в диапазоне [0, 1]")
+
+def check_mean_norm(fn):
+    X, _ = load_house_data()
+    X_m, mu, rng_ = fn(X)
+    if np.allclose(X_m.mean(axis=0), 0, atol=1e-8) and np.allclose(np.ptp(X_m, axis=0), 1):
+        print("✅ mean_normalize")
+    else:
+        print("❌ mean_normalize: mean должен быть 0, а max-min равно 1")
+
+def check_predict(fn):
+    X, y = load_house_data()
+    mu = X.mean(axis=0)
+    sigma = X.std(axis=0)
+    w, b, _ = run_gradient_descent((X - mu) / sigma, y, 500, 0.1, verbose=False)
+    x_new = np.array([1200., 3., 1., 40.])
+    expected = np.dot((x_new - mu) / sigma, w) + b
+    result = fn(x_new, w, b, mu, sigma)
+    if result is not None and np.isclose(result, expected):
+        print("✅ predict")
+    else:
+        print("❌ predict: сначала нормализуй x_new через mu и sigma из обучающей выборки")
