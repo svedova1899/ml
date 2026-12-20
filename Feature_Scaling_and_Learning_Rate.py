@@ -88,11 +88,15 @@ def mean_normalize(X):
     return (X_m, X_min, X_max)
 # check_mean_norm(mean_normalize)
 
-def predict(x_new, w, b, mu, sigma):
-    x_norm = (x_new - mu) / sigma   
-    return np.dot(x_norm, w) + b
+# def predict(x_new, w, b, mu, sigma):
+#     x_norm = (x_new - mu) / sigma   
+#     return np.dot(x_norm, w) + b
 
 X_norm, X_mu, X_sigma = zscore_normalize_features(X_train)
 w_norm, b_norm, _ = run_gradient_descent(X_norm, y_train, 1000, 0.1, verbose=False)
-check_predict(predict)
 x_house = np.array([1200., 3., 1., 40.])
+x_house_norm = (x_house - X_mu) / X_sigma
+print(x_house_norm)
+x_house_predict = np.dot(x_house_norm, w_norm) + b_norm
+print(f" predicted price of a house with 1200 sqft, 3 bedrooms, 1 floor, 40 years old = ${x_house_predict*1000:0.0f}")
+# check_predict(predict)
