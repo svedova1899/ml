@@ -49,6 +49,8 @@ def gradient_loop(X, y, w, b):
     dj_db = dj_db / m
     return dj_db, dj_dw
 
+def zscore_normalize_features(X):
+    return (X - np.mean(X, axis=0)) / np.std(X, axis=0)
 
 # ------------------------------------------------------------
 # Градиентный спуск
@@ -84,6 +86,18 @@ def run_gradient_descent(X, y, iterations, alpha, verbose=True):
         print(f"b,w found by gradient descent: {b:0.2f},{w}")
     return w, b, hist
 
+def run_gradient_descent_feng(X, y, iterations, alpha):
+    m, n = X.shape
+    w, b = np.zeros(n), 0.0
+    for i in range(iterations):
+        err = X @ w + b - y
+        w = w - alpha * (X.T @ err) / m
+        b = b - alpha * err.sum() / m
+        if i % max(1, iterations // 10) == 0:
+            cost = np.sum((X @ w + b - y) ** 2) / (2 * m)
+            print(f"Iteration {i:9d}, Cost: {cost:0.5e}")
+    print(f"w,b found by gradient descent: w: {w}, b: {b:0.4f}")
+    return w, b
 
 # ------------------------------------------------------------
 # Графики
@@ -263,3 +277,6 @@ def check_predict(fn):
         print("✅ predict")
     else:
         print("❌ predict: сначала нормализуй x_new через mu и sigma из обучающей выборки")
+
+
+
